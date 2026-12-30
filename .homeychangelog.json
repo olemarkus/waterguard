@@ -13,5 +13,8 @@
   },
   "1.1.1": {
     "en": "Now requires Homey software 12.9.0 or later to avoid a startup crash on older runtimes. Clarified that this app requires Linkbox+ Pro (4G), an Ethernet connection, and BACnet enabled by Waterguard support. Added PayPal and GitHub Sponsors donation options and updated dependencies."
+  },
+  "1.1.2": {
+    "en": "Fixed a crash that could stop the app when it received an unexpected or malformed reply over the network. The app now logs the problem and keeps monitoring your Linkbox+ and water sensors. Also includes minor dependency updates."
   }
 }
