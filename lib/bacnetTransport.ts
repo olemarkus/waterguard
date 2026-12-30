@@ -35,7 +35,15 @@ export class FixedDestinationTransport extends EventEmitter implements BacnetTra
     this.targetPort = options.targetPort ?? DEFAULT_TARGET_PORT;
     this.broadcastAddress = options.broadcastAddress ?? '255.255.255.255';
     this.server = dgram.createSocket({ type: 'udp4', reuseAddr: true });
-    this.server.on('message', (msg, rinfo) => this.emit('message', msg, rinfo.address));
+    this.server.on('message', (msg, rinfo) => {
+      // bacstack parses synchronously in its listener and throws on malformed
+      // packets. Any host can send us one, so report it instead of crashing.
+      try {
+        this.emit('message', msg, rinfo.address);
+      } catch (err) {
+        this.emit('error', err);
+      }
+    });
     this.server.on('error', (err) => this.emit('error', err));
   }
 

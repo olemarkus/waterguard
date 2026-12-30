@@ -9,7 +9,8 @@
  * the bind. The bacstack module is indirected behind a settable reference so
  * tests can inject a fake.
  */
-import Bacnet, {
+import Bacstack, {
+  BacnetCallback,
   BacnetClient,
   BacnetClientOptions,
   BacnetEnums,
@@ -21,6 +22,24 @@ import { RuntimeLogger } from './logging';
 const DEFAULT_BACNET_PORT = 47808;
 const APDU_TIMEOUT_MS = 15000;
 const APDU_SIZE = 1476; // typical max ethernet APDU
+
+/**
+ * bacstack decodes a reply inside the pending request's callback, after it has
+ * already cancelled that request's timeout. A reply it cannot decode therefore
+ * throws out of the UDP message handler and leaves the request unsettled. Hand
+ * the decode error to the request instead, so it fails like any other read.
+ */
+class Bacnet extends Bacstack {
+  override _addCallback(id: number, callback: BacnetCallback): void {
+    super._addCallback(id, (err, data) => {
+      try {
+        callback(err, data);
+      } catch (decodeError) {
+        callback(decodeError as Error);
+      }
+    });
+  }
+}
 
 const clientsByPort = new Map<number, BacnetClient>();
 let bacnetLogger: RuntimeLogger | undefined;
