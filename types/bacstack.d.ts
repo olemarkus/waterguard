@@ -89,6 +89,8 @@ declare module 'bacstack' {
   };
 
   type ErrCallback = (err: Error | null) => void;
+  /** Internal completion callback: `data` is the raw, still undecoded reply. */
+  export type BacnetCallback = (err: Error | null, data?: unknown) => void;
   type ResultCallback<T> = (err: Error | null, result: T) => void;
 
   export type BacnetClient = {
@@ -135,6 +137,8 @@ declare module 'bacstack' {
       next: ErrCallback,
     ): void;
     close(): void;
+    /** Internal (no public equivalent): registers a pending confirmed request. */
+    _addCallback(id: number, callback: BacnetCallback): void;
   };
 
   /** A named BACnet enum table (e.g. ObjectType), mapping name -> number. */
